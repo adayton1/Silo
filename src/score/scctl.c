@@ -113,13 +113,24 @@ extern long ftell(FILE*);
 extern size_t fwrite(const void*, size_t, size_t, FILE*);
 #endif
 
+/* Match the generic hook signatures while passing FILE streams to stdio. */
+int
+_lite_SC_stdio_close(void *stream) {
+   return fclose((FILE *) stream);
+}
+
+int
+_lite_SC_stdio_seek(void *stream, long addr, int offset) {
+   return fseek((FILE *) stream, addr, offset);
+}
+
 /* declare the IO hooks */
-PFfclose  lite_io_close_hook   = (PFfclose)  fclose;
+PFfclose  lite_io_close_hook   = _lite_SC_stdio_close;
 PFfflush  lite_io_flush_hook   = (PFfflush)  fflush;
 PFfopen   lite_io_open_hook    = (PFfopen)   fopen;
 PFfprintf lite_io_printf_hook  = (PFfprintf) fprintf;
 PFfread   lite_io_read_hook    = (PFfread)   fread;
-PFfseek   lite_io_seek_hook    = (PFfseek)   fseek;
+PFfseek   lite_io_seek_hook    = _lite_SC_stdio_seek;
 PFsetvbuf lite_io_setvbuf_hook = (PFsetvbuf) setvbuf;
 PFftell   lite_io_tell_hook    = (PFftell)   ftell;
 PFfwrite  lite_io_write_hook   = (PFfwrite)  fwrite;

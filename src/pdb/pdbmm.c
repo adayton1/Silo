@@ -61,6 +61,17 @@ be used for advertising or product endorsement purposes.
 #include <limits.h>
 #include "pdb.h"
 
+/* Adapt typed PDB destructors to the hash table's generic callback type. */
+static void
+_lite_PD_rl_defstr_hook(void *entry) {
+   _lite_PD_rl_defstr((defstr *) entry);
+}
+
+static void
+_lite_PD_rl_syment_d_hook(void *entry) {
+   _lite_PD_rl_syment_d((syment *) entry);
+}
+
 
 /*-------------------------------------------------------------------------
  * Function:	_lite_PD_mk_pdb
@@ -168,9 +179,9 @@ _lite_PD_rl_pdb (PDBfile *file) {
 
    if (file->attrtab != NULL) _lite_PD_clr_table(file->attrtab, NULL);
 
-   _lite_PD_clr_table(file->host_chart,(FreeFuncType)_lite_PD_rl_defstr);
-   _lite_PD_clr_table(file->chart,(FreeFuncType)_lite_PD_rl_defstr);
-   _lite_PD_clr_table(file->symtab,(FreeFuncType)_lite_PD_rl_syment_d);
+   _lite_PD_clr_table(file->host_chart,_lite_PD_rl_defstr_hook);
+   _lite_PD_clr_table(file->chart,_lite_PD_rl_defstr_hook);
+   _lite_PD_clr_table(file->symtab,_lite_PD_rl_syment_d_hook);
 
    if (file->previous_file != NULL) SFREE(file->previous_file);
 
@@ -186,11 +197,11 @@ _lite_PD_rl_pdb (PDBfile *file) {
    if (lite_PD_SYMENT_S != NULL) SFREE(lite_PD_SYMENT_S);
    lite_PD_SYMENT_S = NULL;
 
-   if (lite_io_close_hook == (PFfclose) _lite_PD_pio_close)
-      lite_io_close_hook = (PFfclose) fclose;
+   if (lite_io_close_hook == _lite_PD_pio_close_hook)
+      lite_io_close_hook = _lite_SC_stdio_close;
 
-   if (lite_io_seek_hook == (PFfseek) _lite_PD_pio_seek)
-      lite_io_seek_hook = (PFfseek) fseek;
+   if (lite_io_seek_hook == _lite_PD_pio_seek_hook)
+      lite_io_seek_hook = _lite_SC_stdio_seek;
 
    if (lite_io_printf_hook == (PFfprintf) _lite_PD_pio_printf)
       lite_io_printf_hook = (PFfprintf) fprintf;

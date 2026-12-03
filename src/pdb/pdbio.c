@@ -95,6 +95,12 @@ _lite_PD_pio_close (FILE *stream) {
    return(ret);
 }
 
+/* Adapt the FILE-based PDB close routine to the generic I/O hook type. */
+int
+_lite_PD_pio_close_hook (void *stream) {
+   return _lite_PD_pio_close((FILE *) stream);
+}
+
 
 /*-------------------------------------------------------------------------
  * Function:	_lite_PD_pio_seek
@@ -122,6 +128,12 @@ _lite_PD_pio_seek (FILE *stream, long addr, int offset) {
    ret = fseek(stream, addr, offset);
 
    return(ret);
+}
+
+/* Adapt the FILE-based PDB seek routine to the generic I/O hook type. */
+int
+_lite_PD_pio_seek_hook (void *stream, long addr, int offset) {
+   return _lite_PD_pio_seek((FILE *) stream, addr, offset);
 }
 
 

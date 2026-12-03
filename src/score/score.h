@@ -322,6 +322,9 @@ typedef int	(*PFfprintf)(void*,char*,...);
 typedef int	(*PFungetc)(int,void*);
 typedef int	(*PFfflush)(void*);
 
+extern int _lite_SC_stdio_close(void*);
+extern int _lite_SC_stdio_seek(void*,long,int);
+
 /*--------------------------------------------------------------------------*/
 /*                         VARIABLE DECLARATIONS                            */
 /*--------------------------------------------------------------------------*/
